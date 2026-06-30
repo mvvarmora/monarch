@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MONARCH — Men's Wear</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: #f0f0f0; overflow-x: hidden; }
+
+    /* Announcement Bar */
+    .announce {
+      background: #c0a060; color: #0a0a0a; text-align: center; padding: 10px; font-size: 12px;
+      letter-spacing: 2px; text-transform: uppercase; font-weight: 600;
+    }
+    .announce marquee { display: block; }
+
+    /* Nav */
+    nav {
+      position: fixed; top: 36px; width: 100%; padding: 16px 60px; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(10,10,10,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #1a1a1a;
+      transition: all 0.3s;
+    }
+    nav .logo { font-family: 'Playfair Display', serif; font-size: 26px; letter-spacing: 5px; }
+    nav .logo span { color: #c0a060; }
+    nav ul { display: flex; gap: 32px; list-style: none; }
+    nav ul a { color: #888; text-decoration: none; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; transition: color 0.3s; position: relative; }
+    nav ul a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: #c0a060; transition: width 0.3s; }
+    nav ul a:hover { color: #fff; }
+    nav ul a:hover::after { width: 100%; }
+    .nav-icons { display: flex; gap: 20px; align-items: center; }
+    .nav-icons svg { cursor: pointer; transition: fill 0.3s; }
+    .nav-icons svg:hover { fill: #c0a060; }
+    .cart-wrap { position: relative; }
+    .cart-count { position: absolute; top: -6px; right: -8px; background: #c0a060; color: #0a0a0a; font-size: 10px; font-weight: 700; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+    /* Hero */
+    .hero {
+      height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; position: relative; overflow: hidden;
+      background: url('https://images.unsplash.com/photo-1603252109303-2751441dd157?w=1600') center/cover no-repeat;
+    }
+    .hero::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.55); }
+    .hero > * { position: relative; z-index: 1; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: 96px; letter-spacing: 12px; margin-bottom: 8px; animation: fadeUp 1s ease; }
+    .hero h1 span { color: #c0a060; }
+    .hero p { font-size: 14px; letter-spacing: 6px; color: #aaa; margin-bottom: 36px; animation: fadeUp 1s ease 0.2s both; }
+    .hero .btn { padding: 16px 48px; border: 1px solid #f0f0f0; color: #f0f0f0; text-decoration: none; letter-spacing: 4px; font-size: 12px; text-transform: uppercase; transition: all 0.4s; animation: fadeUp 1s ease 0.4s both; display: inline-block; }
+    .hero .btn:hover { background: #f0f0f0; color: #0a0a0a; transform: translateY(-2px); }
+    .hero-scroll { position: absolute; bottom: 32px; z-index: 1; animation: bounce 2s infinite; color: #888; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+    /* Sections */
+    section { padding: 80px 60px; opacity: 0; transform: translateY(40px); transition: all 0.8s ease; }
+    section.visible { opacity: 1; transform: translateY(0); }
+    .section-header { text-align: center; margin-bottom: 48px; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: 40px; letter-spacing: 4px; }
+    .section-title span { color: #c0a060; }
+    .section-sub { color: #666; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; margin-top: 8px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 28px; }
+
+    /* Card */
+    .card {
+      background: #111; border: 1px solid #1a1a1a; overflow: hidden; transition: all 0.4s; position: relative; cursor: pointer;
+    }
+    .card:hover { transform: translateY(-6px); border-color: #333; box-shadow: 0 12px 40px rgba(0,0,0,0.5); }
+    .card .img-wrap { position: relative; overflow: hidden; height: 320px; }
+    .card .img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+    .card:hover .img-wrap img { transform: scale(1.08); }
+    .card .badge { position: absolute; top: 12px; left: 12px; background: #c0a060; color: #0a0a0a; font-size: 10px; font-weight: 700; padding: 4px 10px; letter-spacing: 1px; text-transform: uppercase; }
+    .card .badge.sold { background: #555; color: #ccc; }
+    .card .quick-add { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%) translateY(60px); background: #fff; color: #0a0a0a; border: none; padding: 10px 28px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; cursor: pointer; transition: all 0.3s; opacity: 0; }
+    .card:hover .quick-add { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .card .quick-add:hover { background: #c0a060; color: #fff; }
+    .card .colors { display: flex; gap: 6px; padding: 0 20px 12px; }
+    .card .colors span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #222; cursor: pointer; transition: border-color 0.2s; }
+    .card .colors span:hover { border-color: #c0a060; }
+    .card-body { padding: 16px 20px 12px; }
+    .card-body h3 { font-size: 15px; font-weight: 600; letter-spacing: 1px; }
+    .card-body .category { font-size: 10px; color: #666; letter-spacing: 2px; text-transform: uppercase; margin: 2px 0 6px; }
+    .card-body .price { font-size: 16px; font-weight: 700; color: #c0a060; }
+    .card-body .price .orig { color: #555; text-decoration: line-through; font-weight: 400; font-size: 13px; margin-right: 8px; }
+    .card-body .size { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .card-body .size span { font-size: 10px; padding: 2px 8px; border: 1px solid #222; color: #666; cursor: pointer; transition: all 0.2s; }
+    .card-body .size span:hover { border-color: #c0a060; color: #c0a060; }
+
+    /* Featured Product */
+    .featured {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; max-width: 1100px; margin: 0 auto;
+    }
+    .featured img { width: 100%; height: 500px; object-fit: cover; }
+    .featured h2 { font-family: 'Playfair Display', serif; font-size: 36px; letter-spacing: 3px; margin-bottom: 12px; }
+    .featured h2 span { color: #c0a060; }
+    .featured p { color: #888; line-height: 1.8; font-size: 14px; margin-bottom: 20px; }
+    .featured .price-lg { font-size: 28px; font-weight: 700; color: #c0a060; margin-bottom: 16px; }
+    .featured .btn { padding: 14px 40px; background: #c0a060; color: #0a0a0a; border: none; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; font-weight: 600; cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-block; }
+    .featured .btn:hover { background: #d4b87a; transform: translateY(-2px); }
+
+    /* Testimonials */
+    .test-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+    .test-card { background: #111; border: 1px solid #1a1a1a; padding: 28px; text-align: center; }
+    .test-card .stars { color: #c0a060; font-size: 18px; margin-bottom: 12px; }
+    .test-card p { font-size: 13px; color: #999; line-height: 1.7; font-style: italic; }
+    .test-card .name { font-size: 12px; font-weight: 600; margin-top: 16px; letter-spacing: 1px; }
+    .test-card .title { font-size: 10px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
+
+    /* Marquee Banner */
+    .marquee-banner {
+      background: #c0a060; padding: 14px 0; overflow: hidden; white-space: nowrap; position: relative;
+    }
+    .marquee-banner .track {
+      display: inline-block; animation: scrollMarquee 30s linear infinite;
+      font-size: 13px; letter-spacing: 4px; text-transform: uppercase; font-weight: 600; color: #0a0a0a;
+    }
+    .marquee-banner .track span { margin: 0 48px; }
+    @keyframes scrollMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* Newsletter */
+    .newsletter { text-align: center; max-width: 520px; margin: 0 auto; }
+    .newsletter p { color: #888; font-size: 13px; margin: 12px 0 28px; line-height: 1.6; }
+    .newsletter .input-group { display: flex; gap: 0; }
+    .newsletter input { flex: 1; padding: 14px 20px; background: #111; border: 1px solid #222; color: #f0f0f0; font-size: 13px; outline: none; transition: border 0.3s; }
+    .newsletter input:focus { border-color: #c0a060; }
+    .newsletter button { padding: 14px 32px; background: #c0a060; color: #0a0a0a; border: none; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; cursor: pointer; transition: background 0.3s; }
+    .newsletter button:hover { background: #d4b87a; }
+
+    /* Stats */
+    .stats { display: flex; justify-content: center; gap: 80px; padding: 60px 0; text-align: center; }
+    .stats .num { font-family: 'Playfair Display', serif; font-size: 48px; color: #c0a060; }
+    .stats .label { font-size: 11px; color: #666; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+    /* Instagram */
+    .insta-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+    .insta-grid img { width: 100%; height: 240px; object-fit: cover; transition: opacity 0.3s; }
+    .insta-grid a:hover img { opacity: 0.6; }
+
+    /* Footer */
+    footer {
+      text-align: center; padding: 48px; border-top: 1px solid #1a1a1a;
+      font-size: 12px; color: #444; letter-spacing: 2px;
+    }
+    footer .social { display: flex; justify-content: center; gap: 24px; margin-bottom: 16px; }
+    footer .social a { color: #555; text-decoration: none; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; transition: color 0.3s; }
+    footer .social a:hover { color: #c0a060; }
+
+    @media (max-width: 900px) {
+      nav { padding: 12px 20px; flex-wrap: wrap; gap: 8px; }
+      nav ul { gap: 14px; flex-wrap: wrap; }
+      .hero h1 { font-size: 48px; letter-spacing: 6px; }
+      section { padding: 48px 20px; }
+      .featured { grid-template-columns: 1fr; }
+      .featured img { height: 300px; }
+      .test-grid { grid-template-columns: 1fr; }
+      .stats { flex-wrap: wrap; gap: 32px; }
+      .insta-grid { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 500px) {
+      .hero h1 { font-size: 36px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Announcement -->
+<div class="announce">
+  <marquee behavior="scroll" direction="left">
+    FREE SHIPPING ON ORDERS OVER ₹999 &nbsp;&bull;&nbsp; LAUNCH SALE — 20% OFF USE CODE: MONARCH20 &nbsp;&bull;&nbsp; EASY 15-DAY RETURNS
+  </marquee>
+</div>
+
+<!-- Nav -->
+<nav>
+  <div class="logo">MON<span>ARCH</span></div>
+  <ul>
+    <li><a href="#new">New</a></li>
+    <li><a href="#tops">Tops</a></li>
+    <li><a href="#bottoms">Bottoms</a></li>
+    <li><a href="#outer">Outerwear</a></li>
+    <li><a href="#formal">Formal</a></li>
+  </ul>
+  <div class="nav-icons">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5">
+      <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+    </svg>
+    <div class="cart-wrap">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      <span class="cart-count">0</span>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <h1>MON<span>ARCH</span></h1>
+  <p>Define Your Reign — Premium Men's Wear</p>
+  <a href="#new" class="btn">Explore Collection</a>
+  <div class="hero-scroll">Scroll ↓</div>
+</div>
+
+<!-- Marquee -->
+<div class="marquee-banner">
+  <div class="track">
+    <span>✦ New Drop Every Friday</span>
+    <span>✦ Free Shipping</span>
+    <span>✦ Easy Returns</span>
+    <span>✦ 100% Cotton</span>
+    <span>✦ Sustainable Fashion</span>
+    <span>✦ New Drop Every Friday</span>
+    <span>✦ Free Shipping</span>
+    <span>✦ Easy Returns</span>
+    <span>✦ 100% Cotton</span>
+    <span>✦ Sustainable Fashion</span>
+  </div>
+</div>
+
+<!-- NEW ARRIVALS -->
+<section id="new">
+  <div class="section-header">
+    <div class="section-title">New <span>Arrivals</span></div>
+    <div class="section-sub">Fresh drops for this season</div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600" alt="Oversized Tee">
+        <span class="badge">New</span>
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Monarch Oversized Tee</h3>
+        <div class="category">T-Shirts</div>
+        <div class="price">₹1,899</div>
+        <div class="colors"><span style="background:#111;border-color:#333"></span><span style="background:#fff;border-color:#555"></span><span style="background:#2d2d2d"></span></div>
+        <div class="size"><span>S</span><span>M</span><span>L</span><span>XL</span><span>XXL</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600" alt="Linen Shirt">
+        <span class="badge">New</span>
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Linen Relaxed Shirt</h3>
+        <div class="category">Shirts</div>
+        <div class="price">₹2,499</div>
+        <div class="colors"><span style="background:#e8dcc8"></span><span style="background:#2d5a3d"></span><span style="background:#1a1a2e"></span></div>
+        <div class="size"><span>S</span><span>M</span><span>L</span><span>XL</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1604176354204-9268737828e4?w=600" alt="Cargo Pants">
+        <span class="badge">Trending</span>
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Utility Cargo Pants</h3>
+        <div class="category">Bottoms</div>
+        <div class="price"><span class="orig">₹3,999</span>₹2,999</div>
+        <div class="colors"><span style="background:#4a4a4a"></span><span style="background:#2d5a3d"></span><span style="background:#1a1a1a"></span></div>
+        <div class="size"><span>28</span><span>30</span><span>32</span><span>34</span><span>36</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=600" alt="Graphic Tee">
+        <span class="badge">Limited</span>
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Graphic Crown Tee</h3>
+        <div class="category">T-Shirts</div>
+        <div class="price">₹1,599</div>
+        <div class="colors"><span style="background:#111;border-color:#333"></span><span style="background:#fff;border-color:#555"></span></div>
+        <div class="size"><span>S</span><span>M</span><span>L</span><span>XL</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PRODUCT -->
+<section style="padding-top:0">
+  <div class="featured">
+    <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800" alt="Featured Jacket">
+    <div>
+      <h2>The <span>Monarch</span> Leather<br>Edition Jacket</h2>
+      <p>Crafted from premium genuine leather with a tailored fit. This season's most anticipated piece features quilted lining, YKK zippers, and a modern silhouette that transitions effortlessly from day to night.</p>
+      <div class="price-lg">₹9,999</div>
+      <a href="#" class="btn">Pre-Order Now</a>
+    </div>
+  </div>
+</section>
+
+<!-- TOPS -->
+<section id="tops">
+  <div class="section-header">
+    <div class="section-title">Premium <span>Tops</span></div>
+    <div class="section-sub">T-Shirts &amp; Shirts</div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600" alt="Crew Neck">
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Essential Crew Neck</h3>
+        <div class="category">T-Shirts</div>
+        <div class="price">₹1,299</div>
+        <div class="colors"><span style="background:#111;border-color:#333"></span><span style="background:#fff;border-color:#555"></span><span style="background:#2d2d2d"></span><span style="background:#4a1a1a"></span></div>
+        <div class="size"><span>S</span><span>M</span><span>L</span><span>XL</span><span>XXL</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=600" alt="Denim Shirt">
+        <span class="badge">Best Seller</span>
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Washed Denim Shirt</h3>
+        <div class="category">Shirts</div>
+        <div class="price">₹2,799</div>
+        <div class="colors"><span style="background:#4a6a8a"></span><span style="background:#2a4a6a"></span><span style="background:#8a7a6a"></span></div>
+        <div class="size"><span>S</span><span>M</span><span>L</span><span>XL</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600" alt="Polo">
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Pique Polo</h3>
+        <div class="category">Shirts</div>
+        <div class="price">₹1,999</div>
+        <div class="colors"><span style="background:#111;border-color:#333"></span><span style="background:#2d5a3d"></span><span style="background:#1a1a2e"></span><span style="background:#8a2a2a"></span></div>
+        <div class="size"><span>S</span><span>M</span><span>L</span><span>XL</span><span>XXL</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1617127365659-c47d864cb782?w=600" alt="Muscle Fit">
+        <span class="badge sold">Sold Out</span>
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Muscle Fit Henley</h3>
+        <div class="category">T-Shirts</div>
+        <div class="price">₹1,499</div>
+        <div class="colors"><span style="background:#2d2d2d"></span><span style="background:#8a4a2a"></span></div>
+        <div class="size"><span>S</span><span>M</span><span>L</span><span>XL</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOTTOMS -->
+<section id="bottoms">
+  <div class="section-header">
+    <div class="section-title">Sharp <span>Bottoms</span></div>
+    <div class="section-sub">Jeans, Trousers &amp; Shorts</div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1542272454315-4c01d7abdf4a?w=600" alt="Slim Jeans">
+        <span class="badge">Popular</span>
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Slim Fit Raw Denim</h3>
+        <div class="category">Jeans</div>
+        <div class="price">₹3,299</div>
+        <div class="colors"><span style="background:#1a2a4a"></span><span style="background:#2a2a2a"></span><span style="background:#4a4a4a"></span></div>
+        <div class="size"><span>28</span><span>30</span><span>32</span><span>34</span><span>36</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600" alt="Chinos">
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Stretch Chinos</h3>
+        <div class="category">Trousers</div>
+        <div class="price"><span class="orig">₹3,299</span>₹2,499</div>
+        <div class="colors"><span style="background:#8a7a5a"></span><span style="background:#2d2d2d"></span><span style="background:#4a6a5a"></span></div>
+        <div class="size"><span>28</span><span>30</span><span>32</span><span>34</span><span>36</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=600" alt="Shorts">
+        <span class="badge">New</span>
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Pleated Bermuda Shorts</h3>
+        <div class="category">Shorts</div>
+        <div class="price">₹1,799</div>
+        <div class="colors"><span style="background:#8a7a5a"></span><span style="background:#2d2d2d"></span><span style="background:#2d5a3d"></span></div>
+        <div class="size"><span>S</span><span>M</span><span>L</span><span>XL</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OUTERWEAR -->
+<section id="outer">
+  <div class="section-header">
+    <div class="section-title">Bold <span>Outerwear</span></div>
+    <div class="section-sub">Jackets &amp; Hoodies</div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600" alt="Bomber">
+        <span class="badge">Best Seller</span>
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Nylon Bomber Jacket</h3>
+        <div class="category">Jackets</div>
+        <div class="price">₹4,499</div>
+        <div class="colors"><span style="background:#111;border-color:#333"></span><span style="background:#2d5a3d"></span><span style="background:#4a4a4a"></span></div>
+        <div class="size"><span>S</span><span>M</span><span>L</span><span>XL</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1544022613-e87ca75a784a?w=600" alt="Leather">
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Genuine Leather Racer</h3>
+        <div class="category">Jackets</div>
+        <div class="price">₹9,999</div>
+        <div class="colors"><span style="background:#1a1a1a"></span><span style="background:#4a2a1a"></span></div>
+        <div class="size"><span>M</span><span>L</span><span>XL</span><span>XXL</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?w=600" alt="Hoodie">
+        <span class="badge">Trending</span>
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Heavyweight Hoodie</h3>
+        <div class="category">Sweatshirts</div>
+        <div class="price">₹2,799</div>
+        <div class="colors"><span style="background:#2d2d2d"></span><span style="background:#4a1a1a"></span><span style="background:#1a1a2e"></span><span style="background:#fff;border-color:#555"></span></div>
+        <div class="size"><span>S</span><span>M</span><span>L</span><span>XL</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FORMAL -->
+<section id="formal">
+  <div class="section-header">
+    <div class="section-title">Refined <span>Formal</span></div>
+    <div class="section-sub">Suits, Blazers &amp; Dress Shirts</div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600" alt="Blazer">
+        <span class="badge">Premium</span>
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Unstructured Blazer</h3>
+        <div class="category">Blazers</div>
+        <div class="price">₹5,999</div>
+        <div class="colors"><span style="background:#1a1a2e"></span><span style="background:#2d2d2d"></span><span style="background:#4a3a2a"></span></div>
+        <div class="size"><span>S</span><span>M</span><span>L</span><span>XL</span><span>XXL</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1600189261867-30e5ffe7b39a?w=600" alt="Suit">
+        <span class="badge">Premium</span>
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Two-Piece Slim Suit</h3>
+        <div class="category">Suits</div>
+        <div class="price">₹12,999</div>
+        <div class="colors"><span style="background:#111;border-color:#333"></span><span style="background:#1a1a2e"></span><span style="background:#2d2d2d"></span></div>
+        <div class="size"><span>S</span><span>M</span><span>L</span><span>XL</span><span>XXL</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="img-wrap">
+        <img src="https://images.unsplash.com/photo-1617127365659-c47d864cb782?w=600" alt="Dress Shirt">
+        <button class="quick-add">Quick Add</button>
+      </div>
+      <div class="card-body">
+        <h3>Premium Formal Shirt</h3>
+        <div class="category">Formal</div>
+        <div class="price">₹2,199</div>
+        <div class="colors"><span style="background:#fff;border-color:#555"></span><span style="background:#2d5a8a"></span><span style="background:#d4c8b0"></span></div>
+        <div class="size"><span>S</span><span>M</span><span>L</span><span>XL</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div><div class="num">50K+</div><div class="label">Happy Customers</div></div>
+  <div><div class="num">100%</div><div class="label">Cotton Premium</div></div>
+  <div><div class="num">15-Day</div><div class="label">Easy Returns</div></div>
+  <div><div class="num">4.9★</div><div class="label">Avg Rating</div></div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section>
+  <div class="section-header">
+    <div class="section-title">What <span>They Say</span></div>
+    <div class="section-sub">Real reviews from real customers</div>
+  </div>
+  <div class="test-grid">
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <p>"The quality is unmatched. The oversized tee is my go-to now. Bought three more after the first one."</p>
+      <div class="name">— Arjun M.</div>
+      <div class="title">Verified Buyer</div>
+    </div>
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <p>"Best linen shirt I've ever owned. Breathes like crazy and looks sharp even after 10 washes."</p>
+      <div class="name">— Rahul S.</div>
+      <div class="title">Verified Buyer</div>
+    </div>
+    <div class="test-card">
+      <div class="stars">★★★★☆</div>
+      <p>"The leather jacket is a statement piece. Got compliments the very first day I wore it. Worth every rupee."</p>
+      <div class="name">— Vikram P.</div>
+      <div class="title">Verified Buyer</div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section style="background:#111">
+  <div class="newsletter">
+    <div class="section-title">Join the <span>Monarch</span></div>
+    <p>Be the first to know about exclusive drops, limited editions, and members-only discounts.</p>
+    <div class="input-group">
+      <input type="email" placeholder="Enter your email">
+      <button>Subscribe</button>
+    </div>
+  </div>
+</section>
+
+<!-- INSTAGRAM -->
+<section>
+  <div class="section-header">
+    <div class="section-title">Follow <span>@Monarch</span></div>
+    <div class="section-sub">Tag us for a feature</div>
+  </div>
+  <div class="insta-grid">
+    <a href="#"><img src="https://images.unsplash.com/photo-1582418702059-97ebafb35d09?w=400" alt="Instagram 1"></a>
+    <a href="#"><img src="https://images.unsplash.com/photo-1564584217132-2271feaeb3c5?w=400" alt="Instagram 2"></a>
+    <a href="#"><img src="https://images.unsplash.com/photo-1552374196-c8cca0d4fc42?w=400" alt="Instagram 3"></a>
+    <a href="#"><img src="https://images.unsplash.com/photo-1617127365659-c47d864cb782?w=400" alt="Instagram 4"></a>
+  </div>
+</section>
+
+<footer>
+  <div class="social">
+    <a href="#">Instagram</a>
+    <a href="#">Twitter / X</a>
+    <a href="#">YouTube</a>
+    <a href="#">Facebook</a>
+  </div>
+  &copy; 2026 MONARCH. All rights reserved. &mdash; Est. 2026
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('section').forEach(s => observer.observe(s));
+
+  // Cart counter
+  let count = 0;
+  document.querySelectorAll('.quick-add').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelector('.cart-count').textContent = ++count;
+      btn.textContent = '✓ Added';
+      btn.style.background = '#2d5a3d';
+      btn.style.color = '#fff';
+      setTimeout(() => { btn.textContent = 'Quick Add'; btn.style.background = ''; btn.style.color = ''; }, 1500);
+    });
+  });
+
+</script>
+
+<script src="https://www.noupe.com/embed/019f03ad30307c20beae306ec79cf3c7916b.js"></script>
+
+</body>
+</html>
